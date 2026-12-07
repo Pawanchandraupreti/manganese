@@ -1,0 +1,72 @@
+{
+  "type": "FeatureCollection",
+  "name": "synthetic_demo_drill_assays",
+  "description": "Synthetic demonstration data only. Coordinates and assay values are invented and do not represent a real mine or survey.",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "SYN-01",
+      "properties": {
+        "hole_id": "SYN-01",
+        "sample_id": "SYN-01-01",
+        "depth_from_m": 0.0,
+        "depth_to_m": 2.0,
+        "grade_mn_percent": 17.5,
+        "sample_type": "synthetic_demo"
+      },
+      "geometry": { "type": "Point", "coordinates": [0.00, 0.00] }
+    },
+    {
+      "type": "Feature",
+      "id": "SYN-02",
+      "properties": {
+        "hole_id": "SYN-02",
+        "sample_id": "SYN-02-01",
+        "depth_from_m": 0.0,
+        "depth_to_m": 2.0,
+        "grade_mn_percent": 22.0,
+        "sample_type": "synthetic_demo"
+      },
+      "geometry": { "type": "Point", "coordinates": [0.02, 0.01] }
+    },
+    {
+      "type": "Feature",
+      "id": "SYN-03",
+      "properties": {
+        "hole_id": "SYN-03",
+        "sample_id": "SYN-03-01",
+        "depth_from_m": 0.0,
+        "depth_to_m": 2.0,
+        "grade_mn_percent": 28.5,
+        "sample_type": "synthetic_demo"
+      },
+      "geometry": { "type": "Point", "coordinates": [0.01, 0.03] }
+    },
+    {
+      "type": "Feature",
+      "id": "SYN-04",
+      "properties": {
+        "hole_id": "SYN-04",
+        "sample_id": "SYN-04-01",
+        "depth_from_m": 0.0,
+        "depth_to_m": 2.0,
+        "grade_mn_percent": 34.0,
+        "sample_type": "synthetic_demo"
+      },
+      "geometry": { "type": "Point", "coordinates": [0.04, 0.02] }
+    },
+    {
+      "type": "Feature",
+      "id": "SYN-05",
+      "properties": {
+        "hole_id": "SYN-05",
+        "sample_id": "SYN-05-01",
+        "depth_from_m": 0.0,
+        "depth_to_m": 2.0,
+        "grade_mn_percent": 39.5,
+        "sample_type": "synthetic_demo"
+      },
+      "geometry": { "type": "Point", "coordinates": [0.03, 0.05] }
+    }
+  ]
+}

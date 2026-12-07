@@ -1,0 +1,1 @@
+"""Safe application settings endpoints."""

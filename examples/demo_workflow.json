@@ -1,0 +1,24 @@
+{
+  "definition": {
+    "name": "Synthetic assay review",
+    "max_concurrency": 4,
+    "nodes": [
+      {
+        "task_id": "grade_review",
+        "agent_type": "reserve_evidence",
+        "input_data": {
+          "request": "Summarize the explicitly supplied synthetic manganese assays. Do not describe this example as real geological evidence or a certified resource.",
+          "assay_grades_mn_percent": [17.5, 22.0, 28.5, 34.0, 39.5],
+          "user_assumptions": [
+            "All values and coordinates are synthetic examples for product demonstration only.",
+            "The assays are not tied to a real deposit and do not establish geological continuity."
+          ]
+        },
+        "depends_on": [],
+        "max_retries": 1,
+        "timeout_seconds": 120,
+        "requires_approval": false
+      }
+    ]
+  }
+}

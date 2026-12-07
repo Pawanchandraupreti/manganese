@@ -2,10 +2,12 @@
 
 from contextlib import asynccontextmanager
 import logging
+import os
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.auth.router import router as auth_router
@@ -140,3 +142,27 @@ async def health():
     """Readiness check: confirms the application can query its database."""
     await check_db()
     return {"status": "ok", "database": "ok"}
+
+
+# Render's free deployment bundles the SPA with the API so both use one origin
+# and no private service or disk is required. Local Compose continues to use
+# its separate Nginx frontend because this directory is absent there.
+frontend_dist = Path(os.getenv("FRONTEND_DIST_DIR", "/app/frontend_dist")).resolve()
+if frontend_dist.is_dir():
+    frontend_assets = frontend_dist / "assets"
+    if frontend_assets.is_dir():
+        from fastapi.staticfiles import StaticFiles
+
+        app.mount("/assets", StaticFiles(directory=frontend_assets), name="frontend-assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    async def frontend_fallback(path: str):
+        """Serve static public files and route browser paths to the SPA shell."""
+        if path == "api" or path.startswith("api/"):
+            from fastapi import HTTPException
+
+            raise HTTPException(status_code=404, detail="Not found")
+        candidate = (frontend_dist / path).resolve()
+        if candidate.is_relative_to(frontend_dist) and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(frontend_dist / "index.html")

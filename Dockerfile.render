@@ -1,0 +1,23 @@
+FROM node:22-alpine AS frontend-builder
+
+WORKDIR /frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.11-slim
+
+WORKDIR /app
+COPY backend/requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/ ./
+COPY --from=frontend-builder /frontend/dist /app/frontend_dist
+
+RUN mkdir -p /tmp/uploads /tmp/chroma
+ENV FRONTEND_DIST_DIR=/app/frontend_dist
+ENV UPLOAD_DIR=/tmp/uploads
+ENV CHROMA_PERSIST_DIR=/tmp/chroma
+
+EXPOSE 10000
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1"]

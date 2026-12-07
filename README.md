@@ -43,15 +43,15 @@ Do not use `docker compose down -v` for routine shutdown; it deletes the persist
 
 ## Deploy on Render
 
-The repository includes [`render.yaml`](render.yaml), which provisions a public frontend, a private API service, and managed PostgreSQL in Singapore. The API uses a persistent disk for uploaded files and local vector data; the database URL from Render is adapted to the app's async PostgreSQL driver. The frontend proxies API and WebSocket traffic privately, so browsers use one HTTPS origin.
+The repository includes [`render.yaml`](render.yaml), which provisions one free public web service and a free managed PostgreSQL database in Singapore. A Render-only Docker image packages the frontend into FastAPI, so the UI, API, and WebSocket share one HTTPS origin. The database URL from Render is adapted to the app's async PostgreSQL driver.
 
 1. Push this repository to a Git provider supported by Render (usually GitHub). Do not commit `.env` or production secrets.
 2. In Render, choose **New → Blueprint**, connect the repository, and select the branch containing `render.yaml`.
-3. Review the resources and prices before applying. This configuration uses paid compute for the private API and a paid Postgres plan so uploads and database records persist. The public frontend uses Render's free web plan and can sleep when idle.
-4. Apply the Blueprint. Render generates separate authentication secrets and deploys the frontend, API, and database. `LLM_PROVIDER=demo` works without a model API key; add `LLM_API_KEY` and configure the provider in the API service only if you want live model calls.
-5. Wait for the `manganese-web` deployment to become live, open its `onrender.com` URL, register your account, and confirm the Systems status is operational. The frontend health check calls `/api/v1/health` through the private API.
+3. Review the free plan limits before applying. The free web service sleeps after 15 idle minutes, uploaded files are temporary, and the free Postgres database expires after 30 days.
+4. Apply the Blueprint. Render generates separate authentication secrets and deploys the app and database. `LLM_PROVIDER=demo` works without a model API key.
+5. Wait for `manganese-intelligence` to become live, open its `onrender.com` URL, register your account, and confirm the Systems status is operational.
 
-The free frontend can take about a minute to wake after 15 minutes without traffic. The app currently uses a single API instance because workflow scheduling and WebSocket state are process-local. Render's persistent disk prevents horizontal scaling and brief downtime during API redeploys. See [Render deployment details](DEPLOYMENT.md#render-deployment) before using it for important data.
+The free service can take about a minute to wake after 15 minutes without traffic. The free database expires 30 days after creation and is deleted after its 14-day upgrade grace period. This is a demo deployment; export anything you need before the expiry date. Uploaded files are lost when the web service restarts or redeploys. See [Render deployment details](DEPLOYMENT.md#render-deployment).
 
 ## Local development
 

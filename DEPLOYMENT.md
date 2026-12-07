@@ -51,25 +51,18 @@ Keep the Compose frontend and backend bound to loopback and place a maintained T
 
 The app currently has self-service registration and no built-in rate limiter, server-side session revocation, distributed workflow lock, or cross-replica WebSocket fanout. Run one backend replica. Use a trusted secrets manager, host firewall, monitored backups, and operating-system/container patch process for a real deployment. The browser stores bearer tokens in localStorage, so HTTPS and XSS prevention are important.
 
-## Render deployment
+## Free Render deployment
 
-The root [`render.yaml`](render.yaml) is the Render Blueprint for this repository. It defines three services in Singapore:
-
-- `manganese-web`: public Nginx frontend, served over Render HTTPS.
-- `manganese-api`: private FastAPI service; no public API hostname is exposed. Render generates distinct authentication secrets, and the service applies Alembic migrations before starting.
-- `manganese-db`: managed PostgreSQL 16. The app converts Render's `postgresql://` connection URL to SQLAlchemy's `postgresql+asyncpg://` driver URL.
-
-The frontend's Nginx configuration is rendered at container startup. Compose supplies `PORT=80` and `BACKEND_HOSTPORT=backend:8000`; Render supplies `PORT=10000` and the API's private `hostport`. This preserves same-origin API requests, forwards workflow WebSocket upgrades, and binds the public service to Render's assigned port.
+The root [`render.yaml`](render.yaml) provisions two free resources in Singapore: one Docker web service and one PostgreSQL 16 database. [`Dockerfile.render`](Dockerfile.render) builds the React app and bundles it into the FastAPI image. FastAPI serves the SPA and API from the same origin, including API health and WebSocket paths. The web process binds to Render's `PORT`; the app converts Render's `postgresql://` URL to SQLAlchemy's `postgresql+asyncpg://` URL. Render generates distinct authentication secrets.
 
 ### Publish
 
-1. Push the reviewed repository to GitHub or another Git provider connected to Render. Keep `.env` out of Git.
-2. In the Render Dashboard, select **New → Blueprint**, connect the repository, and deploy the Blueprint from the branch containing `render.yaml`.
-3. Review the plan and estimated charges before confirming. The Blueprint uses a paid private API plan, a 1 GB persistent disk for uploads, and the smallest paid Postgres plan. Render's free Postgres expires after 30 days and is not suitable for durable app data. The frontend is free and may spin down after 15 idle minutes.
-4. Wait for `manganese-web` to pass its health check, then open its `onrender.com` URL. Create the first user through the registration page; there are no seeded credentials.
-5. For optional LLM calls, set `LLM_PROVIDER`, `LLM_API_KEY`, and optionally `LLM_MODEL` on `manganese-api` in Render's Environment page, then redeploy. The default `demo` provider makes no external model calls.
+1. Push the project, including `render.yaml` and `Dockerfile.render`, to GitHub or another Git provider connected to Render. Keep `.env` out of Git.
+2. In Render, select **New → Blueprint**, connect the repository, and deploy from the branch containing `render.yaml`.
+3. Apply the Blueprint using the free plans and wait for `manganese-intelligence` to become live.
+4. Open the service's `onrender.com` URL, create your account, and check that Systems status is operational. There are no seeded credentials.
 
-Keep the API at one instance: workflow scheduling and WebSocket coordination are process-local, and a Render disk is attached to one instance. A persistent disk also makes API redeploys briefly unavailable. Render Postgres is managed separately from the disk; back up the database and uploaded files together before major changes. Review current [Render Blueprint configuration](https://render.com/docs/blueprint-spec), [Docker port binding](https://render.com/docs/docker), [persistent disk limits](https://render.com/docs/disks), and [free plan limits](https://render.com/docs/free).
+This is for demos and short-lived testing, not durable use. Render's free web service sleeps after 15 idle minutes, then can take about a minute to wake. Its filesystem is ephemeral, so uploaded files may be lost on a restart, redeploy, or sleep. The free Postgres database is limited to 1 GB and expires 30 days after creation; after expiry, there is a 14-day grace period to upgrade it before Render deletes its data. Export any database data you need before then. See [Render free plan limits](https://render.com/docs/free), [Blueprint configuration](https://render.com/docs/blueprint-spec), and [Docker port binding](https://render.com/docs/docker).
 
 ## Persistence, backups, and restore
 

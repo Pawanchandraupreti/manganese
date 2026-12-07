@@ -6,14 +6,18 @@ from sqlalchemy.orm import DeclarativeBase
 
 from app.config import settings
 
-database_url = settings.database_url
-# Render Postgres provides a standard ``postgresql://`` URL, while this app
-# uses SQLAlchemy's asyncpg driver. Keep local SQLite and explicit driver URLs
-# untouched, and adapt the managed Postgres URL at the connection boundary.
-if database_url.startswith("postgres://"):
-    database_url = "postgresql+asyncpg://" + database_url[len("postgres://"):]
-elif database_url.startswith("postgresql://"):
-    database_url = "postgresql+asyncpg://" + database_url[len("postgresql://"):]
+def normalize_database_url(url: str) -> str:
+    """Use asyncpg for generic Postgres URLs while preserving explicit drivers."""
+    if url.startswith("postgres://"):
+        return "postgresql+asyncpg://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+asyncpg://" + url[len("postgresql://"):]
+    return url
+
+
+# Render supplies postgresql://; both runtime connections and Alembic must use
+# the same async driver URL (otherwise SQLAlchemy tries to load psycopg2).
+database_url = normalize_database_url(settings.database_url)
 
 engine = create_async_engine(
     database_url,
